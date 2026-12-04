@@ -21,12 +21,10 @@ import io.quarkiverse.queryable.runtime.QLogicalDelete;
 import io.quarkiverse.queryable.runtime.QNil;
 import io.quarkiverse.queryable.runtime.QNotNil;
 import io.quarkiverse.queryable.runtime.QOrderBy;
-import io.quarkiverse.queryable.runtime.QRs;
 import io.quarkus.hibernate.orm.panache.PanacheEntityBase;
 
 @Entity
 @Table(name = "developers")
-@QRs("/api/developers")
 @QOrderBy("surname asc")
 // Hibernate filter with a SQL subquery on the Project membership table:
 // Hibernate owns the SQL condition, @QFilter connects the REST query

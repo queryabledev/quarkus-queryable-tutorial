@@ -229,7 +229,7 @@ class QueryableTutorialTest {
                 .contentType(ContentType.JSON)
                 .body("""
                         {
-                          "name": "nuovo",
+                          "name": "  nuovo  ",
                           "surname": "sviluppatore",
                           "team_uuid": "team-1",
                           "hiredOn": "2026-03-01",
@@ -239,6 +239,8 @@ class QueryableTutorialTest {
                 .post("/api/developers")
                 .then()
                 .statusCode(201)
+                .header("X-Queryable-Example", "custom-create")
+                .body("name", equalTo("nuovo"))
                 .body("creationUser", equalTo("alice"))
                 .body("creationDate", notNullValue())
                 .extract()
@@ -308,6 +310,9 @@ class QueryableTutorialTest {
         assertThat(document.getMap("paths['/api/developers'].post"), notNullValue());
         assertThat(document.getMap("paths['/api/developers/{id}'].put"), notNullValue());
         assertThat(document.getMap("paths['/api/developers/count'].get"), notNullValue());
+        assertThat(document.getList("paths['/api/developers'].get.tags"), hasItem("Developer"));
+        assertThat(document.getList("paths['/api/developers'].post.tags"), hasItem("Developer"));
+        assertThat(document.getList("paths['/api/developers/{id}'].put.tags"), hasItem("Developer"));
     }
 
     @Test

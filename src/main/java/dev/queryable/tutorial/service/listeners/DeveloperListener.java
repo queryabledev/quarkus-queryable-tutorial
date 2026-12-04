@@ -24,7 +24,7 @@ import io.quarkus.security.identity.SecurityIdentity;
  * fields). Post-* callbacks are registered as JTA synchronizations and run
  * only after a successful commit (external side effects).
  *
- * Since 4.0.1 the entity type is inferred from the
+ * The entity type is inferred from the
  * {@code QueryableRsListener<Developer>} generic, no override needed.
  */
 @ApplicationScoped
@@ -36,7 +36,7 @@ public class DeveloperListener implements QueryableRsListener<Developer> {
     @Inject
     SecurityIdentity securityIdentity;
 
-    // Validation (4.0.1): throw a Jakarta REST exception to reject the
+    // Validation: throw a Jakarta REST exception to reject the
     // request before the write; an invalid POST/PUT returns HTTP 400.
     @PrePersist
     @PreUpdate

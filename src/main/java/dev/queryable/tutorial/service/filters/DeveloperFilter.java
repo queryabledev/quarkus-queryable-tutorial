@@ -12,7 +12,7 @@ import io.quarkiverse.queryable.runtime.QueryableFilterContext;
  * Custom filter contributor: the {@code search} query parameter matches
  * name OR surname (case-insensitive), something the annotation-driven
  * filters cannot express. The entity type is inferred from the
- * {@code QueryableFilter<Developer>} generic (4.0.1).
+ * {@code QueryableFilter<Developer>} generic.
  */
 @ApplicationScoped
 public class DeveloperFilter implements QueryableFilter<Developer> {
