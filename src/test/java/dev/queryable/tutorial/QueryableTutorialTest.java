@@ -2,11 +2,14 @@ package dev.queryable.tutorial;
 
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.notNullValue;
+
+import java.util.Map;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -81,6 +84,38 @@ class QueryableTutorialTest {
                 .statusCode(200)
                 .body("$", hasSize(1))
                 .body("[0].name", equalTo("mario"));
+
+        authenticated()
+                .queryParam("in.team_uuid", "team-2")
+                .get("/api/developers")
+                .then()
+                .statusCode(200)
+                .body("$", hasSize(1))
+                .body("[0].name", equalTo("mario"));
+    }
+
+    @Test
+    void projectsCollectionFieldsAndPreservesListSize() {
+        Map<String, Object> firstItem = authenticated()
+                .queryParam("fields", "name,surname")
+                .queryParam("pageSize", "1")
+                .get("/api/developers")
+                .then()
+                .statusCode(200)
+                .body("$", hasSize(1))
+                .body("[0].name", equalTo("fiorenzo"))
+                .body("[0].surname", equalTo("pizza"))
+                .header("listSize", "2")
+                .extract()
+                .jsonPath()
+                .getMap("[0]");
+        assertThat(firstItem.keySet(), containsInAnyOrder("name", "surname"));
+
+        authenticated()
+                .queryParam("fields", "name,unknown")
+                .get("/api/developers")
+                .then()
+                .statusCode(400);
     }
 
     @Test
@@ -307,6 +342,7 @@ class QueryableTutorialTest {
         JsonPath document = JsonPath.from(documentText);
         assertThat(document.getList("paths['/api/developers'].get.parameters.name"), hasItem("like.surname"));
         assertThat(document.getList("paths['/api/developers'].get.parameters.name"), hasItem("obj.project_uuid"));
+        assertThat(document.getList("paths['/api/developers'].get.parameters.name"), hasItem("fields"));
         assertThat(document.getMap("paths['/api/developers'].post"), notNullValue());
         assertThat(document.getMap("paths['/api/developers/{id}'].put"), notNullValue());
         assertThat(document.getMap("paths['/api/developers/count'].get"), notNullValue());
